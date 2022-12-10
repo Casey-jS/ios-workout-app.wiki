@@ -53,13 +53,93 @@ Next, we will define the RoutineEntity as follows:
 
 ![Screen Shot 2022-12-08 at 5 16 10 PM](https://user-images.githubusercontent.com/83833670/206820665-d8349bdc-0335-4ca0-bea2-d6532b207046.png)
 
-The last step for our Data Model setup is to have XCode automatically generate our Managed Object files. Make sure on [Right Side Menu], you select “Manual/None” for the Codegen option, then you can auto-generate the DataModel files by navigating to Editor > Create NSManagedSubclass.
+As seen in the screenshot, the type that we are using for Exercises is Transformable. This is basically allowing us to store whatever we want there as long as it conforms to some rules. The style we followed was making our classes conform to NSObject and NSCoding protocols, in order to do this we first defined a new class Exercises which only contains 1 variable which is our array of Exercise objects. This class is defined as follows
 
-![Screen Shot 2022-12-08 at 3 10 42 PM](https://user-images.githubusercontent.com/83833670/206820683-2f4c69fa-c182-4976-8d6a-160bc1420ae7.png)
+```
+public class Exercises: NSObject, NSCoding {
+    
+    public var exercises: [Exercise] = []
+    
+    enum Key: String {
+        case exercises = "exercises"
+    }
+    
+    init(exercises: [Exercise]) {
+        self.exercises = exercises
+    }
+    
+    public func encode(with aCoder: NSCoder) {
+        aCoder.encode(exercises, forKey: Key.exercises.rawValue)
+    }
+    
+    public required convenience init?(coder aDecoder: NSCoder){
+        let mExercises = aDecoder.decodeObject(forKey: Key.exercises.rawValue) as! [Exercise]
+        
+        self.init(exercises: mExercises)
+    }
+}
+```
 
-After doing this, you should see 4 new files. (Workout|Routine)Entity+CoreDataClass as well as (Workout|Routine)Entity+CoreDataProperties. 
+As you can see there are some differences between this and a normal class, mainly with the 2 functions at the bottom of the class, these are telling Core Data how to encode and decode this object, allowing us to store our Exercises object. Next our Exercise type is also defined conforming to NSSecureCoding and NSObject as follows
 
-![Screen Shot 2022-12-08 at 5 21 07 PM](https://user-images.githubusercontent.com/83833670/206820697-19dc0444-86c1-4b4a-bcf4-d00d4c8f8553.png)
+```
+public class Exercise: NSObject, NSSecureCoding {
+    
+    public static var supportsSecureCoding: Bool = true
+    
+    var eKey: Int = -1
+    var type: String = ""
+    var name: String = ""
+    var eSets: Int = 0
+    var eReps: Int = 0
+    var eTime: String = ""
+    var eWeight: Int = 0
+    
+    enum Key:String{
+        case eKey = "eKey"
+        case type = "type"
+        case name = "name"
+        case eSets = "eSets"
+        case eReps = "eReps"
+        case eTime = "eTime"
+        case eWeight = "eWeight"
+    }
+    
+    // General initializer
+    init(key: Int, type: String, name: String, sets: Int, reps: Int, time: String, weight: Int){
+        self.eKey = key
+        self.type = type
+        self.name = name
+        self.eSets = sets
+        self.eReps = reps
+        self.eTime = time
+        self.eWeight = weight
+    }
+    
+    public func encode(with aCoder: NSCoder){
+        aCoder.encode(eKey, forKey: Key.eKey.rawValue)
+        aCoder.encode(type, forKey: Key.type.rawValue)
+        aCoder.encode(name, forKey: Key.name.rawValue)
+        aCoder.encode(eSets, forKey: Key.eSets.rawValue)
+        aCoder.encode(eReps, forKey: Key.eReps.rawValue)
+        aCoder.encode(eTime, forKey: Key.eTime.rawValue)
+        aCoder.encode(eWeight, forKey: Key.eWeight.rawValue)
+    }
+    
+    public required convenience init?(coder aDecoder: NSCoder){
+        let mKey = aDecoder.decodeInt32(forKey: Key.eKey.rawValue)
+        let mType = aDecoder.decodeObject(forKey: Key.type.rawValue) as! String
+        let mName = aDecoder.decodeObject(forKey: Key.name.rawValue) as! String
+        let mSets = aDecoder.decodeInt32(forKey: Key.eSets.rawValue)
+        let mReps = aDecoder.decodeInt32(forKey: Key.eReps.rawValue)
+        let mTime = aDecoder.decodeObject(forKey: Key.eTime.rawValue) as! String
+        let mWeight = aDecoder.decodeInt32(forKey: Key.eWeight.rawValue)
+        
+        self.init(key: Int(mKey), type: mType , name: mName , sets: Int(mSets), reps: Int(mReps), time: mTime, weight: Int(mWeight))
+    }
+}
+```
+Once again you can see that we provided Core data with means to encode and decode our custom object, and in this way we are able to store data types that vary from the built in types such as String, Int, Double, Etc.
 
 ### Adding to the persistent store
 Now that we have our models set up, we can start implementing CRUD operations to our app.
