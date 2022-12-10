@@ -56,8 +56,10 @@ Next, we will define the RoutineEntity as follows:
 As seen in the screenshot, the type that we are using for Exercises is Transformable. This is basically allowing us to store whatever we want there as long as it conforms to some rules. The style we followed was making our classes conform to NSObject and NSCoding protocols, in order to do this we first defined a new class Exercises which only contains 1 variable which is our array of Exercise objects. This class is defined as follows
 
 ```
-public class Exercises: NSObject, NSCoding {
+public class Exercises: NSObject, NSSecureCoding {
     
+    public static var supportsSecureCoding: Bool = true
+
     public var exercises: [Exercise] = []
     
     enum Key: String {
@@ -80,7 +82,7 @@ public class Exercises: NSObject, NSCoding {
 }
 ```
 
-As you can see there are some differences between this and a normal class, mainly with the 2 functions at the bottom of the class, these are telling Core Data how to encode and decode this object, allowing us to store our Exercises object. Next our Exercise type is also defined conforming to NSSecureCoding and NSObject as follows
+As you can see there are some differences between this and a normal class, mainly with the 2 functions at the bottom of the class, these are telling Core Data how to encode and decode this object, allowing us to store our Exercises object. We also introduce a new static variable supportsSecureCoding and set that to true. Next, our Exercise type is also defined conforming to NSSecureCoding and NSObject as follows
 
 ```
 public class Exercise: NSObject, NSSecureCoding {
@@ -139,7 +141,7 @@ public class Exercise: NSObject, NSSecureCoding {
     }
 }
 ```
-Once again you can see that we provided Core data with means to encode and decode our custom object, and in this way we are able to store data types that vary from the built in types such as String, Int, Double, Etc.
+Once again you can see that we provided Core data with means to encode and decode our custom object in the same way as before, and in this way we are able to store data types that vary from the built in types such as String, Int, Double, Etc.
 
 ### Adding to the persistent store
 Now that we have our models set up, we can start implementing CRUD operations to our app.
